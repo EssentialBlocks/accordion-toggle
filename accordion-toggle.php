@@ -312,22 +312,6 @@ class EBAccordionToggle {
             'all'
         );
 
-        wp_register_style(
-            'fontpicker-default-theme',
-            ACCORDION_BLOCK_ADMIN_URL . 'assets/css/fonticonpicker.base-theme.react.css',
-            [],
-            ACCORDION_BLOCK_VERSION,
-            'all'
-        );
-
-        wp_register_style(
-            'fontpicker-material-theme',
-            ACCORDION_BLOCK_ADMIN_URL . 'assets/css/fonticonpicker.material-theme.react.css',
-            [],
-            ACCORDION_BLOCK_VERSION,
-            'all'
-        );
-
 				wp_register_style(
 					'essential-blocks-iconpicker-css',
 					ACCORDION_BLOCK_ADMIN_URL . 'dist/style-modules.css',
@@ -335,22 +319,6 @@ class EBAccordionToggle {
           ACCORDION_BLOCK_VERSION,
           'all'
 				);
-
-        wp_register_style(
-            'essential-blocks-hover-css',
-            ACCORDION_BLOCK_ADMIN_URL . 'assets/css/hover-min.css',
-            [],
-            ACCORDION_BLOCK_VERSION,
-            'all'
-        );
-
-        wp_register_style(
-            'hover-effects-style',
-            ACCORDION_BLOCK_ADMIN_URL . 'assets/css/hover-effects.css',
-            [],
-            ACCORDION_BLOCK_VERSION,
-            'all'
-        );
     }
 
     /**
