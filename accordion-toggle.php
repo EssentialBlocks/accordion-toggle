@@ -73,12 +73,31 @@ class EBAccordionToggle {
             true
         );
 
-        wp_localize_script( 'eb-accordion-toggle-controls-util', 'EssentialBlocksLocalize', [
+        /**
+         * `AccordionToggleLocalize`, not `EssentialBlocksLocalize`.
+         *
+         * `wp_localize_script()` emits a plain global `var`. Every Essential Blocks
+         * plugin emitted the same name, so whichever printed last replaced everyone
+         * else's object -- including Essential Blocks core's, which lost its nonce and
+         * most of its keys when this plugin printed after it. The build maps the
+         * controls bundle's free `EssentialBlocksLocalize` / `eb_conditional_localize`
+         * references onto these names (config/localize.js), so dist/modules.js reads
+         * only this object.
+         */
+        wp_localize_script( 'eb-accordion-toggle-controls-util', 'AccordionToggleLocalize', [
             'eb_wp_version' => (float) get_bloginfo( 'version' ),
             // Lossless version for new code: (float) '6.10' is 6.1.
             'eb_wp_version_string' => get_bloginfo( 'version' ),
+            // supportPanel builds image paths off this; an own-plugin URL beats `undefined`.
+            'eb_plugins_url' => ACCORDION_BLOCK_ADMIN_URL,
             'rest_rootURL'  => get_rest_url(),
-						'fontAwesome' => "true",
+            // helpers/apiFetch.js fetches this. No admin_nonce: this plugin answers no
+            // Essential Blocks AJAX action, so such a call should fail closed.
+            'ajax_url'      => admin_url( 'admin-ajax.php' ),
+            'fontAwesome'   => "true",
+            // typography-control-v2 hides the Google font list only on the string "false".
+            'googleFont'    => "true",
+            'is_pro_active' => "false",
             /**
              * StyleComponent builds the editor preview's media queries from this.
              * Without it the editor emitted `@media all and (max-width: undefinedpx)`
@@ -86,14 +105,18 @@ class EBAccordionToggle {
              * showed no effect in the editor while working on the front end.
              */
             'responsiveBreakpoints' => Accordion_Helper::get_responsive_breakpoints(),
+            // ebConditionalRegisterBlockType() destructures `all_blocks`, supportPanel
+            // indexes `all_blocks_default`; both must be objects, never undefined.
+            'all_blocks'         => (object) [],
+            'all_blocks_default' => (object) [],
         ] );
 
         if ( $pagenow == 'post-new.php' || $pagenow == 'post.php' ) {
-            wp_localize_script( 'eb-accordion-toggle-controls-util', 'eb_conditional_localize', [
+            wp_localize_script( 'eb-accordion-toggle-controls-util', 'AccordionToggleConditionalLocalize', [
                 'editor_type' => 'edit-post'
             ] );
         } else if ( $pagenow == 'site-editor.php' || $pagenow == 'themes.php' ) {
-            wp_localize_script( 'eb-accordion-toggle-controls-util', 'eb_conditional_localize', [
+            wp_localize_script( 'eb-accordion-toggle-controls-util', 'AccordionToggleConditionalLocalize', [
                 'editor_type' => 'edit-site'
             ] );
         }
