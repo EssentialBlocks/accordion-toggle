@@ -10,9 +10,6 @@
  * License:         GPL-3.0-or-later
  * License URI:     https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:     accordion-toggle
- * Requires at least: 5.6
- * Requires PHP:    7.2
- * Tested up to:    7.1
  *
  * @package         accordion-toggle
  */
