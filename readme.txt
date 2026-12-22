@@ -104,7 +104,7 @@ To avoid the request, keep the accordion typography on Default or a font your th
 
 == Changelog ==
 
-= 1.3.4 - 17/12/2026 =
+= 1.3.4 - 22/12/2026 =
 * Fixed: WordPress version detection in editor
 * Fixed: Editor settings conflict with other Essential Blocks plugins
 * Improved: Switch controls visibility in block settings
