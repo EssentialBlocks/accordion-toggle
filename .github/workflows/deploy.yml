@@ -80,7 +80,7 @@ jobs:
           # highest version it installs cleanly on. Moves off the EOL Node 14.
           node-version: '16'
 
-      - name: Running Install & Build
+      - name: Install & Build Root Bundle
         # `npm install` ignored this repository's lockfile. yarn.lock is the only
         # lockfile tracked here -- package-lock.json was deleted in c349e30 -- and npm
         # reads only package-lock.json / npm-shrinkwrap.json. Every run therefore
@@ -93,9 +93,23 @@ jobs:
         #
         # Installing from the tracked lockfile pins webpack 5.75.0 / sass 1.56.2,
         # the tree this plugin is developed and released against.
+        #
+        # Only the root bundle is built here. The controls bundle needs a newer Node.
         run: |
           yarn install --frozen-lockfile
-          npm run build
+          npx wp-scripts build
+
+      # `controls` is a submodule with its own package.json and no lockfile, so its
+      # dependencies are not covered by the root install and resolve to current
+      # releases, which need a newer Node than the root tree.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install & Build Controls
+        run: |
+          npm install --prefix controls --force
+          npm run build:controls
 
       - name: WordPress Plugin Deploy
         id: deploy
