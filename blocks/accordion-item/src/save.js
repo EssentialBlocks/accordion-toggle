@@ -21,7 +21,10 @@ const save = ({ attributes }) => {
         titleSuffixIcon,
         titleSuffixImgUrl,
         titleSuffixImgAlt,
-        parentBlockId
+        parentBlockId,
+        inheritedAccordionType,
+        imageUrl,
+        imageAlt
     } = attributes;
 
     const blockProps = useBlockProps.save({
@@ -30,7 +33,19 @@ const save = ({ attributes }) => {
 
     return (
         <div {...blockProps} data-clickable={clickable}>
-            <div className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}`} tabIndex={0}>
+            <div
+                className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}`}
+                tabIndex={0}
+                // Read by frontend.js to swap the parent's image. Written only
+                // on the "image" type, so every other item's markup is
+                // unchanged down to the byte.
+                {...(inheritedAccordionType === "image" && imageUrl
+                    ? { "data-image-url": imageUrl }
+                    : {})}
+                {...(inheritedAccordionType === "image" && imageAlt
+                    ? { "data-image-alt": imageAlt }
+                    : {})}
+            >
                 {inheritedDisplayIcon && (
                     <span className={`eb-accordion-icon-wrapper eb-accordion-icon-wrapper-${parentBlockId}`}>
                         <span

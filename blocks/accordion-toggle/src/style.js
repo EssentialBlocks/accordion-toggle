@@ -9,7 +9,7 @@ import {
     titleSuffixText
 } from "./constants/typographyPrefixConstants";
 
-import { rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixImgWidth, titlePrefixGap, titleSuffixIconSize, titleSuffixImgWidth, titleSuffixGap } from "./constants/rangeNames";
+import { rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixImgWidth, titlePrefixGap, titleSuffixIconSize, titleSuffixImgWidth, titleSuffixGap, imageWidth, imageHeight } from "./constants/rangeNames";
 
 import {
     wrapMarginConst,
@@ -21,6 +21,8 @@ import {
     conMarginConst,
     conPaddingConst,
     accordionMargin,
+    imgContainerMargin,
+    imgContainerPadding,
     accordionPadding,
     titlePrefixPadding,
     titleSuffixPadding,
@@ -95,7 +97,8 @@ export default function Style(props) {
         MOBicnZ_Range,
         accordionChildCount,
         titlePrefixColor,
-        titleSuffixColor
+        titleSuffixColor,
+        imageContainerWidth,
     } = attributes;
 
     // styles related to generateTypographyStyles start ⬇
@@ -282,6 +285,27 @@ export default function Style(props) {
         controlName: conPaddingConst,
         styleFor: "padding",
     });
+    // "Accordion With Image" type: image column spacing.
+    const {
+        dimensionStylesDesktop: imgContainerMarginDesktop,
+        dimensionStylesTab: imgContainerMarginTab,
+        dimensionStylesMobile: imgContainerMarginMobile,
+    } = generateDimensionsControlStyles({
+        attributes,
+        controlName: imgContainerMargin,
+        styleFor: "margin",
+    });
+
+    const {
+        dimensionStylesDesktop: imgContainerPaddingDesktop,
+        dimensionStylesTab: imgContainerPaddingTab,
+        dimensionStylesMobile: imgContainerPaddingMobile,
+    } = generateDimensionsControlStyles({
+        attributes,
+        controlName: imgContainerPadding,
+        styleFor: "padding",
+    });
+
     // styles related to generateDimensionsControlStyles end
 
     // styles related to generateBorderShadowStyles start ⬇
@@ -365,6 +389,27 @@ export default function Style(props) {
         controlName: accGapRange,
         customUnit: "px",
         property: "padding-top",
+        attributes,
+    });
+
+    // "Accordion With Image" type: image size.
+    const {
+        rangeStylesDesktop: imageWidthDesktop,
+        rangeStylesTab: imageWidthTab,
+        rangeStylesMobile: imageWidthMobile,
+    } = generateResponsiveRangeStyles({
+        controlName: imageWidth,
+        property: "width",
+        attributes,
+    });
+
+    const {
+        rangeStylesDesktop: imageHeightDesktop,
+        rangeStylesTab: imageHeightTab,
+        rangeStylesMobile: imageHeightMobile,
+    } = generateResponsiveRangeStyles({
+        controlName: imageHeight,
+        property: "height",
         attributes,
     });
 
@@ -637,7 +682,58 @@ export default function Style(props) {
 	`
             : "";
 
+    /**
+     * "Accordion With Image" type only. Every selector is scoped with
+     * .eb-accordion-type-image, a class no accordion or toggle block carries, so
+     * these rules can never match content saved before this type existed. Layout
+     * (flex, fade transition, mobile stacking) lives in style.scss; only the
+     * user-controlled values are generated here.
+     */
+    const imgWidthPercent = imageContainerWidth || 50;
+    const imageContainerStylesDesktop = `
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container {
+		width: ${imgWidthPercent}%;
+		${imgContainerMarginDesktop}
+		${imgContainerPaddingDesktop}
+	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-image > .eb-accordion-inner {
+		width: ${100 - imgWidthPercent}%;
+	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container img {
+		${imageWidthDesktop}
+		${imageHeightDesktop}
+	}
+	`;
+
+    const imageContainerStylesTab = `
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container {
+		${imgContainerMarginTab}
+		${imgContainerPaddingTab}
+	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container img {
+		${imageWidthTab}
+		${imageHeightTab}
+	}
+	`;
+
+    const imageContainerStylesMobile = `
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container {
+		${imgContainerMarginMobile}
+		${imgContainerPaddingMobile}
+	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container img {
+		${imageWidthMobile}
+		${imageHeightMobile}
+	}
+	`;
+
     const wrapperStylesDesktop = `
+	${imageContainerStylesDesktop}
+
 
 	.eb-accordion-item.is-selected .eb-accordion-content-wrapper-${blockId} {
 		height:auto;
@@ -826,6 +922,8 @@ ${activeBgColor
 	`;
 
     const wrapperStylesTab = `
+	${imageContainerStylesTab}
+
 
 	${legacyGapRule(accGapTab)}
 	${latestDesignStyles(accGapTab)}
@@ -937,6 +1035,8 @@ ${displayIcon
 	`;
 
     const wrapperStylesMobile = `
+	${imageContainerStylesMobile}
+
 
 	${legacyGapRule(accGapMobile)}
 	${latestDesignStyles(accGapMobile)}

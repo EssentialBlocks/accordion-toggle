@@ -15,6 +15,8 @@ import {
 	titleSuffixPadding,
 	titlePrefixMargin,
 	titleSuffixMargin,
+	imgContainerPadding,
+	imgContainerMargin,
 } from "./constants/dimensionsConstants";
 
 import {
@@ -47,7 +49,9 @@ import {
     titlePrefixGap, 
     titleSuffixIconSize, 
     titleSuffixImgWidth, 
-    titleSuffixGap 
+    titleSuffixGap,
+    imageWidth,
+    imageHeight
 } from "./constants/rangeNames";
 
 const {
@@ -84,6 +88,12 @@ const attributes = {
 		selector: ".eb-accordion-container",
 		attribute: "data-accordion-type",
 		default: "accordion",
+	},
+	// Width of the image column when accordionType is "image". Unused by the
+	// other types, so it never reaches their CSS.
+	imageContainerWidth: {
+		type: "number",
+		default: 50,
 	},
 	displayIcon: {
 		type: "boolean",
@@ -216,6 +226,10 @@ const attributes = {
 		noUnits: true,
 		defaultRange: 15,
 	}),
+	// "Accordion With Image" type: no default range, so the image keeps its
+	// intrinsic size until the user sets one.
+	...generateResponsiveRangeAttributes(imageWidth),
+	...generateResponsiveRangeAttributes(imageHeight),
 
 	// Responsive Range Controller attributes ends
 
@@ -288,6 +302,9 @@ const attributes = {
 		right: 15,
 		// isLinked: false,
 	}),
+	// "Accordion With Image" type: image column spacing, empty by default.
+	...generateDimensionsAttributes(imgContainerMargin),
+	...generateDimensionsAttributes(imgContainerPadding),
 
 	// dimensions Control related Attributes ends
 

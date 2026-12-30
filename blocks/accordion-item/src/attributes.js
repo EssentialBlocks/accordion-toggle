@@ -45,6 +45,19 @@ const attributes = {
         type: "boolean",
         default: false,
     },
+    // Shown beside the content when the parent's accordionType is "image".
+    // Kept on the item itself, like every other per-item setting here, so no
+    // existing item's stored data has to move.
+    imageUrl: {
+        type: "string",
+    },
+    imageId: {
+        type: "number",
+    },
+    imageAlt: {
+        type: "string",
+        default: "",
+    },
     accordionColor: {
         type: "string",
     },
