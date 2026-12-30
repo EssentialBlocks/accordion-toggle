@@ -2,11 +2,17 @@
  * WordPress dependencies
  */
 import { __ } from "@wordpress/i18n";
-import { InnerBlocks, MediaUpload, RichText } from "@wordpress/block-editor";
+import {
+    InnerBlocks,
+    InspectorControls,
+    MediaUpload,
+    RichText,
+} from "@wordpress/block-editor";
 import { Button } from "@wordpress/components";
 import { useRef, useState, useEffect } from "@wordpress/element";
-import Inspector from "./inspector";
+import { useSelect } from "@wordpress/data";
 import Style from "./style";
+import AccordionItemsControl from "../../accordion-toggle/src/accordion-items-control";
 const { EBDisplayIcon, getIconClass, BlockProps } = window.EBAccordionControls;
 
 export default function Edit(props) {
@@ -31,6 +37,14 @@ export default function Edit(props) {
         titleSuffixImgUrl,
         titleSuffixImgId,
     } = attributes;
+
+    // Every per-item setting lives in the parent's "Individual Accordion
+    // Item" panel. Mount that same panel here, pointed at the parent, so
+    // selecting an item in the canvas does not leave an empty sidebar.
+    const parentClientId = useSelect(
+        (sel) => sel("core/block-editor").getBlockRootClientId(clientId),
+        [clientId]
+    );
 
     const enhancedProps = {
         ...props,
@@ -93,7 +107,16 @@ export default function Edit(props) {
 
     return (
         <>
-            {isSelected && <Inspector {...props} />}
+            {isSelected && parentClientId && (
+                <InspectorControls key="setting">
+                    <div className="eb-panel-control">
+                        <AccordionItemsControl
+                            clientId={parentClientId}
+                            initialOpen
+                        />
+                    </div>
+                </InspectorControls>
+            )}
             <BlockProps.Edit {...enhancedProps}>
                 <div
                     className={`${blockId} eb-accordion-wrapper eb-accordion-wrapper-${parentBlockId} for_edit_page${isOpen ? "" : " eb-accordion-editor-collapsed"}`}

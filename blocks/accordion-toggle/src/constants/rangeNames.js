@@ -9,3 +9,7 @@ export const titlePrefixGap = "titlePrefixGap_";
 export const titlePrefixImgWidth = "titlePrefixImgWidth_";
 export const titleSuffixGap = "titleSuffixGap_";
 export const titleSuffixImgWidth = "titleSuffixImgWidth_";
+
+// Added for the "Accordion With Image" type (same names as the Essential Blocks accordion).
+export const imageWidth = "imageWidth";
+export const imageHeight = "imageHeight";

@@ -17,6 +17,7 @@ export const MAX_HEIGHT = 2000;
 export const ACCORDION_TYPES = [
     { label: __("Accordion", "essential-blocks"), value: "accordion" },
     { label: __("Toggle", "essential-blocks"), value: "toggle" },
+    { label: __("Accordion With Image", "essential-blocks"), value: "image" },
 ];
 
 export const ACCORDION_STYLES = [

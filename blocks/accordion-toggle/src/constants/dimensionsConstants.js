@@ -16,3 +16,7 @@ export const titlePrefixPadding = "titlePrefixPadding";
 export const titleSuffixPadding = "titleSuffixPadding";
 export const titlePrefixMargin = "titlePrefixMargin";
 export const titleSuffixMargin = "titleSuffixMargin";
+
+// Added for the "Accordion With Image" type (same names as the Essential Blocks accordion).
+export const imgContainerPadding = "imgContainerPadding";
+export const imgContainerMargin = "imgContainerMargin";

@@ -95,6 +95,50 @@ document.addEventListener("DOMContentLoaded", function (event) {
 
         // Get all data attributes
         let accordionType = accordion.getAttribute("data-accordion-type");
+
+        /**
+         * "Accordion With Image" type. save() leaves the image container empty -
+         * it cannot read the items' attributes - so the <img> is created here
+         * from the open item's data-image-url and swapped on each click.
+         */
+        const IMAGE_FADE_MS = 300;
+        let imageContainer =
+            accordionType === "image"
+                ? accordion.querySelector(":scope > .eb-accordion-image-container")
+                : null;
+
+        function getItemImage(titleNode) {
+            if (!titleNode) return null;
+            let url = titleNode.getAttribute("data-image-url");
+            if (!url) return null;
+            return {
+                url: url,
+                alt: titleNode.getAttribute("data-image-alt") || "",
+            };
+        }
+
+        function swapAccordionImage(titleNode) {
+            if (!imageContainer) return;
+            let image = getItemImage(titleNode);
+            if (!image) return;
+
+            let img = imageContainer.querySelector("img");
+            if (!img) {
+                img = document.createElement("img");
+                img.setAttribute("src", image.url);
+                img.setAttribute("alt", image.alt);
+                imageContainer.appendChild(img);
+                return;
+            }
+            if (img.getAttribute("src") === image.url) return;
+
+            img.classList.add("eb-image-fade-out");
+            window.setTimeout(function () {
+                img.setAttribute("src", image.url);
+                img.setAttribute("alt", image.alt);
+                img.classList.remove("eb-image-fade-out");
+            }, IMAGE_FADE_MS);
+        }
         let tabIcon = accordion.getAttribute("data-tab-icon") || "_ _";
         let expandedIcon =
             accordion.getAttribute("data-expanded-icon") || "_ _";
@@ -201,6 +245,23 @@ document.addEventListener("DOMContentLoaded", function (event) {
                     iconNodes[i].classList.add(faTabPrefix, faTabPostfix);
                 }
             }
+        }
+
+        // Show the open item's image on load, or the first one that has an image.
+        if (imageContainer) {
+            let initialTitle = null;
+            for (let i = 0;i < titleNodes.length;i++) {
+                if (!getItemImage(titleNodes[i])) continue;
+                if (!initialTitle) initialTitle = titleNodes[i];
+                if (
+                    contentNodes[i] &&
+                    contentNodes[i].getAttribute("data-collapsed") === "false"
+                ) {
+                    initialTitle = titleNodes[i];
+                    break;
+                }
+            }
+            swapAccordionImage(initialTitle);
         }
 
         // Take action based on accordion type
@@ -332,6 +393,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
                 contentNode.setAttribute("data-collapsed", "false");
                 clickedTab.setAttribute("aria-expanded", "true");
                 clickedTab.parentElement.classList.remove(hide);
+                swapAccordionImage(clickedTab);
                 scrollTitleIntoViewIfTall(clickedTab, contentNode);
             } else {
                 slideUp(contentNode, transitionDuration);

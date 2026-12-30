@@ -13,6 +13,7 @@ import {
     Button,
     ToggleControl,
     RangeControl,
+    SelectControl,
     TabPanel,
     PanelRow,
     __experimentalDivider as Divider,
@@ -43,6 +44,7 @@ const {
 } = window.EBAccordionControls;
 
 import objAttributes from "./attributes";
+import AccordionItemsControl from "./accordion-items-control";
 
 import {
     typoPrefix_title,
@@ -53,7 +55,8 @@ import {
 
 import {
     rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixGap, titlePrefixImgWidth,
-    titleSuffixIconSize, titleSuffixImgWidth
+    titleSuffixIconSize, titleSuffixImgWidth,
+    imageWidth, imageHeight
 } from "./constants/rangeNames";
 
 import {
@@ -71,6 +74,8 @@ import {
     titleSuffixPadding,
     titlePrefixMargin,
     titleSuffixMargin,
+    imgContainerMargin,
+    imgContainerPadding,
 } from "./constants/dimensionsConstants";
 
 import {
@@ -97,10 +102,11 @@ import {
 
 import { isLatestDesign, LATEST_DESIGN_VERSION } from "./helpers";
 
-const Inspector = ({ attributes, setAttributes, clientId }) => {
+const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
     const {
         resOption,
         accordionType,
+        imageContainerWidth,
         displayIcon,
         transitionDuration,
         tabIcon,
@@ -222,44 +228,39 @@ const Inspector = ({ attributes, setAttributes, clientId }) => {
                         <div className={"eb-tab-controls" + tab.name}>
                             {tab.name === "general" && (
                                 <>
-                                    <PanelBody>
-                                        <BaseControl
+                                    <PanelBody title={__("Settings", "essential-blocks")}>
+                                        <SelectControl
                                             label={__(
                                                 "Accordion Types",
                                                 "essential-blocks"
                                             )}
-                                            id="eb-accordion-type"
-                                        >
-                                            <ButtonGroup id="eb-accordion-type-btgrp">
-                                                {ACCORDION_TYPES.map(
-                                                    (item, key) => (
-                                                        <Button
-                                                            key={key}
-                                                            // isLarge
-                                                            isSecondary={
-                                                                accordionType !==
-                                                                item.value
-                                                            }
-                                                            isPrimary={
-                                                                accordionType ===
-                                                                item.value
-                                                            }
-                                                            onClick={() =>
-                                                                setAttributes({
-                                                                    accordionType:
-                                                                        item.value,
-                                                                })
-                                                            }
-                                                        >
-                                                            {item.label}
-                                                        </Button>
-                                                    )
+                                            value={accordionType}
+                                            options={ACCORDION_TYPES}
+                                            onChange={(accordionType) =>
+                                                setAttributes({ accordionType })
+                                            }
+                                        />
+                                        {accordionType === "image" && (
+                                            <RangeControl
+                                                label={__(
+                                                    "Container Width(%)",
+                                                    "essential-blocks"
                                                 )}
-                                            </ButtonGroup>
-                                        </BaseControl>
+                                                value={imageContainerWidth}
+                                                onChange={(imageContainerWidth) =>
+                                                    setAttributes({
+                                                        imageContainerWidth,
+                                                    })
+                                                }
+                                                min={0}
+                                                max={100}
+                                                step={1}
+                                                allowReset={true}
+                                            />
+                                        )}
                                         <BaseControl
                                             label={__(
-                                                "Title Level",
+                                                "Title HTML Tag",
                                                 "essential-blocks"
                                             )}
                                             id="eb-accordion-heading-alignment"
@@ -342,10 +343,53 @@ const Inspector = ({ attributes, setAttributes, clientId }) => {
                                             }
                                         />
                                     </PanelBody>
+
+                                    <AccordionItemsControl
+                                        clientId={clientId}
+                                    />
                                 </>
                             )}
                             {tab.name === "styles" && (
                                 <>
+                                    {accordionType === "image" && (
+                                        <PanelBody
+                                            title={__("Image Container", "essential-blocks")}
+                                            initialOpen={false}
+                                        >
+                                            <ResponsiveRangeController
+                                                baseLabel={__(
+                                                    "Image Width",
+                                                    "essential-blocks"
+                                                )}
+                                                controlName={imageWidth}
+                                                resRequiredProps={resRequiredProps}
+                                                min={0}
+                                                max={2000}
+                                                step={1}
+                                            />
+                                            <ResponsiveRangeController
+                                                baseLabel={__(
+                                                    "Image Height",
+                                                    "essential-blocks"
+                                                )}
+                                                controlName={imageHeight}
+                                                resRequiredProps={resRequiredProps}
+                                                min={0}
+                                                max={2000}
+                                                step={1}
+                                            />
+                                            <ResponsiveDimensionsControl
+                                                resRequiredProps={resRequiredProps}
+                                                controlName={imgContainerMargin}
+                                                baseLabel={__("Margin", "essential-blocks")}
+                                            />
+                                            <ResponsiveDimensionsControl
+                                                resRequiredProps={resRequiredProps}
+                                                controlName={imgContainerPadding}
+                                                baseLabel={__("Padding", "essential-blocks")}
+                                            />
+                                        </PanelBody>
+                                    )}
                                     <PanelBody
                                         title={__("Icon", "essential-blocks")}
                                         initialOpen={false}

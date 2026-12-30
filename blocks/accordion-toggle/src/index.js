@@ -13,6 +13,7 @@ import metadata from "../block.json";
 import attributes from "./attributes";
 import AccordionIcon from "./icon";
 import deprecated from "./deprecated";
+import "./style.scss";
 import { LATEST_DESIGN_VERSION } from "./helpers";
 const { ebConditionalRegisterBlockType } = EBAccordionControls;
 

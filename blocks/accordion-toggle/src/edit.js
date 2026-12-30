@@ -5,7 +5,7 @@ import { __ } from "@wordpress/i18n";
 import { useEffect } from "@wordpress/element";
 import { useBlockProps, InnerBlocks } from "@wordpress/block-editor";
 import { Button } from "@wordpress/components";
-import { select, dispatch } from "@wordpress/data";
+import { select, dispatch, useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 
 const ALLOWED_BLOCKS = ["accordion-toggle/accordion-item"];
@@ -40,6 +40,29 @@ const Edit = (props) => {
         faqSchema,
         accordionChildCount,
     } = attributes;
+
+    // Editor preview for the "image" type. The front end swaps this image on
+    // click; in the editor we show the open item's, or the first one that has
+    // an image.
+    const accordionTypeClass =
+        accordionType === "image" ? " eb-accordion-type-image" : "";
+    const previewImage = useSelect(
+        (sel) => {
+            if (accordionType !== "image") return null;
+            const items = sel("core/block-editor").getBlocks(clientId) || [];
+            const picked =
+                items.find(
+                    (item) => item.attributes?.clickable && item.attributes?.imageUrl
+                ) || items.find((item) => item.attributes?.imageUrl);
+            return picked
+                ? {
+                      url: picked.attributes.imageUrl,
+                      alt: picked.attributes.imageAlt || "",
+                  }
+                : null;
+        },
+        [accordionType, clientId]
+    );
 
     const enhancedProps = {
         ...props,
@@ -126,7 +149,9 @@ const Edit = (props) => {
                 <div
                     className={`eb-parent-wrapper eb-parent-${blockId} ${classHook}`}
                 >
-                    <div className={`${blockId} eb-accordion-container`}>
+                    <div
+                        className={`${blockId} eb-accordion-container${accordionTypeClass}`}
+                    >
                         <div className="eb-accordion-inner">
                             <InnerBlocks
                                 template={insertAccodionItem(
@@ -136,6 +161,39 @@ const Edit = (props) => {
                                 allowedBlocks={ALLOWED_BLOCKS}
                             />
                         </div>
+                        {accordionType === "image" && (
+                            <div className="eb-accordion-image-container">
+                                {previewImage ? (
+                                    <img
+                                        src={previewImage.url}
+                                        alt={previewImage.alt}
+                                    />
+                                ) : (
+                                    /* Editor only: shows where the image will go
+                                       before any item has one. save() never
+                                       writes this. */
+                                    <div
+                                        className="eb-accordion-image-placeholder"
+                                        aria-label={__(
+                                            "No accordion image set yet",
+                                            "essential-blocks"
+                                        )}
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="56"
+                                            height="56"
+                                            fill="currentColor"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <circle cx="8" cy="8.5" r="2.5" />
+                                            <path d="M4 19l5-6 3 3.5L15.5 11 21 19H4z" />
+                                        </svg>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                     <div className="eb-accordion-add-button">
                         <Button

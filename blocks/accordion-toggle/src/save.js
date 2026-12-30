@@ -15,13 +15,18 @@ const Save = ({ attributes }) => {
         designVersion
     } = attributes;
 
+    // Empty for every type but "image", so accordion and toggle blocks keep
+    // byte-identical markup.
+    const accordionTypeClass =
+        accordionType === "image" ? " eb-accordion-type-image" : "";
+
     return (
         <BlockProps.Save
             attributes={attributes}
         >
             <div className={`eb-parent-wrapper eb-parent-${blockId} ${classHook}`}>
                 <div
-                    className={`eb-accordion-container ${blockId}`}
+                    className={`eb-accordion-container ${blockId}${accordionTypeClass}`}
                     data-accordion-type={accordionType || "toggle"}
                     data-tab-icon={displayIcon ? tabIcon : ""}
                     data-expanded-icon={displayIcon ? expandedIcon : ""}
@@ -33,6 +38,13 @@ const Save = ({ attributes }) => {
                     <div className="eb-accordion-inner">
                         <InnerBlocks.Content />
                     </div>
+                    {/* The image itself is injected by frontend.js from the open
+                        item's data-image-url: save() cannot read inner block
+                        attributes, and an empty src would make the browser
+                        re-request the page. */}
+                    {accordionType === "image" && (
+                        <div className="eb-accordion-image-container"></div>
+                    )}
                 </div>
             </div>
         </BlockProps.Save>
