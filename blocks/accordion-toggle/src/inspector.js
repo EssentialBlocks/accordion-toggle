@@ -25,6 +25,7 @@ import {
 import {
     ACCORDION_TYPES,
     TITLE_ORIENTATION,
+    TITLE_HOVER_FONT_WEIGHTS,
     ICON_POSITIONS,
     TITLE_ALIGNMENT,
     CONTENT_ALIGN,
@@ -111,6 +112,7 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
         titleOrientation,
         displayIcon,
         transitionDuration,
+        scrollOnOpen,
         tabIcon,
         expandedIcon,
         titleColor,
@@ -120,6 +122,7 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
         iconPosition,
         titleAlignment,
         hoverTitleColor,
+        hoverTitleFontWeight,
         activeBgColor,
         activeTitleColor,
         activeIconColor,
@@ -371,6 +374,22 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
                                             onChange={() =>
                                                 setAttributes({
                                                     faqSchema: !faqSchema,
+                                                })
+                                            }
+                                        />
+                                        <ToggleControl
+                                            label={__(
+                                                "Scroll to Top on Open",
+                                                "essential-blocks"
+                                            )}
+                                            help={__(
+                                                "When an item above the clicked one is open and taller than the screen, close it and scroll to the top first, so the clicked title does not jump off screen. Off by default.",
+                                                "essential-blocks"
+                                            )}
+                                            checked={scrollOnOpen}
+                                            onChange={() =>
+                                                setAttributes({
+                                                    scrollOnOpen: !scrollOnOpen,
                                                 })
                                             }
                                         />
@@ -666,6 +685,19 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
                                             onChange={(hoverTitleColor) =>
                                                 setAttributes({
                                                     hoverTitleColor,
+                                                })
+                                            }
+                                        />
+                                        <SelectControl
+                                            label={__(
+                                                "Title Hover Font Weight",
+                                                "essential-blocks"
+                                            )}
+                                            value={hoverTitleFontWeight}
+                                            options={TITLE_HOVER_FONT_WEIGHTS}
+                                            onChange={(hoverTitleFontWeight) =>
+                                                setAttributes({
+                                                    hoverTitleFontWeight,
                                                 })
                                             }
                                         />

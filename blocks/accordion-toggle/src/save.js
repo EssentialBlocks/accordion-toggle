@@ -13,6 +13,7 @@ const Save = ({ attributes }) => {
         expandedIcon,
         transitionDuration,
         titleOrientation,
+        scrollOnOpen,
         designVersion
     } = attributes;
 
@@ -47,6 +48,10 @@ const Save = ({ attributes }) => {
                     // Only written for blocks on the 1.3.1 design (see `designVersion`), so
                     // blocks saved by earlier versions keep byte-identical markup.
                     {...(designVersion ? { "data-design-version": designVersion } : {})}
+                    // Opt-in scroll behaviour, off by default, so nothing is written
+                    // unless it is switched on and existing blocks keep
+                    // byte-identical markup.
+                    {...(scrollOnOpen ? { "data-scroll-on-open": "true" } : {})}
                 >
                     <div className="eb-accordion-inner">
                         <InnerBlocks.Content />
