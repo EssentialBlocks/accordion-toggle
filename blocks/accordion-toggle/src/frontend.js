@@ -402,6 +402,62 @@ document.addEventListener("DOMContentLoaded", function (event) {
             }, transitionDuration + 20);
         }
 
+        /**
+         * Opt-in, off unless data-scroll-on-open says otherwise (Scroll to Top on
+         * Open). An item above the clicked one that is open and taller than the
+         * viewport drags the whole page up when it closes, so the title the reader
+         * just clicked ends up somewhere off screen. With the setting on, that item
+         * is closed first and the page taken to the top, and only then does the
+         * ordinary click run.
+         *
+         * This is the one piece of the Essential Blocks accordion's scroll stack
+         * worth having; theirs runs unconditionally, which would change how every
+         * existing page behaves. scrollTitleIntoViewIfTall() above stays as it is
+         * and covers the gentler case of the clicked item itself being tall.
+         */
+        let scrollOnOpen =
+            accordion.getAttribute("data-scroll-on-open") === "true";
+
+        function findOpenAccordionAbove(clickedTab) {
+            let sibling = clickedTab.parentElement.previousElementSibling;
+            while (sibling) {
+                if (sibling.querySelector(".eb-accordion-title-wrapper")) {
+                    let panel = sibling.querySelector(
+                        ".eb-accordion-content-wrapper"
+                    );
+                    if (
+                        panel &&
+                        panel.getAttribute("data-collapsed") === "false"
+                    ) {
+                        return sibling;
+                    }
+                }
+                sibling = sibling.previousElementSibling;
+            }
+            return null;
+        }
+
+        /** Closes the open item above when it is taller than the viewport. */
+        function collapseTallItemAbove(clickedTab) {
+            let above = findOpenAccordionAbove(clickedTab);
+            if (!above) return false;
+
+            let panel = above.querySelector(".eb-accordion-content-wrapper");
+            if (!panel || panel.offsetHeight <= window.innerHeight) return false;
+
+            // Instantly: the page is about to scroll, so there is nothing to watch.
+            slideUp(panel, 0);
+            panel.setAttribute("data-collapsed", "true");
+            above.classList.add(hide);
+
+            let aboveTitle = above.querySelector(".eb-accordion-title-wrapper");
+            if (aboveTitle) {
+                aboveTitle.setAttribute("aria-expanded", "false");
+                changeIcon(aboveTitle);
+            }
+            return true;
+        }
+
         // Toggle action here
         function setToggleAction(titleNodes) {
             for (let i = 0;i < titleNodes.length;i++) {
@@ -502,6 +558,24 @@ document.addEventListener("DOMContentLoaded", function (event) {
                 return onHorizontalTabClick.call(this);
             }
             let clickedTab = this;
+
+            // Only on the way open: closing an item moves nothing above it.
+            if (
+                scrollOnOpen &&
+                clickedTab.nextElementSibling.getAttribute("data-collapsed") ===
+                    "true" &&
+                collapseTallItemAbove(clickedTab)
+            ) {
+                scrollToPageTop(function () {
+                    runAccordionClick(clickedTab);
+                });
+                return;
+            }
+
+            runAccordionClick(clickedTab);
+        }
+
+        function runAccordionClick(clickedTab) {
             Array.from(accordionWrapper).forEach((item) => {
                 item.classList.add(hide);
             });
@@ -574,6 +648,39 @@ const hideAccordionContents = (accordion, transitionDuration) => {
  * in step for any panel, for both accordion types, and also covers rapid repeat clicks
  * during an in-flight animation.
  */
+/**
+ * Smooth-scrolls to the top of the page and then calls back. Written out rather
+ * than handed to scrollTo({behavior:"smooth"}) because the caller has to open the
+ * clicked panel once the page has settled, and there is no cross-browser event
+ * for the end of a native smooth scroll.
+ */
+const scrollToPageTop = (callback, duration = 300) => {
+    const start = window.pageYOffset;
+    if (start === 0) {
+        if (typeof callback === "function") callback();
+        return;
+    }
+
+    let startTime = null;
+    const step = (now) => {
+        if (startTime === null) startTime = now;
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeInOutQuad
+        const eased =
+            progress < 0.5
+                ? 2 * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        window.scrollTo(0, start * (1 - eased));
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        } else if (typeof callback === "function") {
+            callback();
+        }
+    };
+    window.requestAnimationFrame(step);
+};
+
 const EB_SLIDE_TIMER = "__ebSlideTimer";
 
 const cancelPendingSlide = (target) => {

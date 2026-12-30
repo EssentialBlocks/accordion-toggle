@@ -116,6 +116,12 @@ const attributes = {
 		type: "number",
 		default: 0.5,
 	},
+	// Opt-in scroll behaviour. Off by default: turning it on is the only way a
+	// block starts moving the page, so no existing site changes on upgrade.
+	scrollOnOpen: {
+		type: "boolean",
+		default: false,
+	},
 
 	contentAlign: {
 		type: "string",
@@ -143,6 +149,12 @@ const attributes = {
 
 	hoverTitleColor: {
 		type: "string",
+	},
+	// Empty means the title keeps the weight its typography already sets, so
+	// existing blocks render exactly as before.
+	hoverTitleFontWeight: {
+		type: "string",
+		default: "",
 	},
 	activeBgColor: {
 		type: "string",
