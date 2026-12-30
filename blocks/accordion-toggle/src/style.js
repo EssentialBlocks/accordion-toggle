@@ -9,7 +9,7 @@ import {
     titleSuffixText
 } from "./constants/typographyPrefixConstants";
 
-import { rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixImgWidth, titlePrefixGap, titleSuffixIconSize, titleSuffixImgWidth, titleSuffixGap, imageWidth, imageHeight } from "./constants/rangeNames";
+import { rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixImgWidth, titlePrefixGap, titleSuffixIconSize, titleSuffixImgWidth, titleSuffixGap, imageWidth, imageHeight, horizontalHeight } from "./constants/rangeNames";
 
 import {
     wrapMarginConst,
@@ -414,6 +414,16 @@ export default function Style(props) {
     });
 
     const {
+        rangeStylesDesktop: horizontalHeightDesktop,
+        rangeStylesTab: horizontalHeightTab,
+        rangeStylesMobile: horizontalHeightMobile,
+    } = generateResponsiveRangeStyles({
+        controlName: horizontalHeight,
+        property: "height",
+        attributes,
+    });
+
+    const {
         rangeStylesDesktop: titlePrefixIconWidthDesktop,
         rangeStylesTab: titlePrefixIconWidthTab,
         rangeStylesMobile: titlePrefixIconWidthMobile,
@@ -705,6 +715,10 @@ export default function Style(props) {
 		${imageWidthDesktop}
 		${imageHeightDesktop}
 	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-horizontal > .eb-accordion-inner {
+		${horizontalHeightDesktop}
+	}
 	`;
 
     const imageContainerStylesTab = `
@@ -717,6 +731,10 @@ export default function Style(props) {
 		${imageWidthTab}
 		${imageHeightTab}
 	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-horizontal > .eb-accordion-inner {
+		${horizontalHeightTab}
+	}
 	`;
 
     const imageContainerStylesMobile = `
@@ -728,6 +746,10 @@ export default function Style(props) {
 	.${blockId}.eb-accordion-container.eb-accordion-type-image .eb-accordion-image-container img {
 		${imageWidthMobile}
 		${imageHeightMobile}
+	}
+
+	.${blockId}.eb-accordion-container.eb-accordion-type-horizontal > .eb-accordion-inner {
+		${horizontalHeightMobile}
 	}
 	`;
 

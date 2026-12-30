@@ -88,13 +88,93 @@ document.addEventListener("DOMContentLoaded", function (event) {
         //  add a className after the domcontent has been loaded
         accordion.classList.add("eb_accdn_loaded");
 
-        for (let i = 0;i < contentNodes.length;i++) {
-            contentNodes[i].style.height = "0px";
-        }
-        const testEl = document.createElement("span");
-
         // Get all data attributes
         let accordionType = accordion.getAttribute("data-accordion-type");
+
+        /**
+         * "Horizontal Accordion" type. The items become vertical title bars laid out
+         * in a row and the open one expands sideways. All of that is CSS keyed off
+         * the type class, so this type never slides a panel's height - which is why
+         * every height-setting path below is skipped while it is active.
+         *
+         * Below the tablet breakpoint the row would be too narrow to read, so the
+         * class comes off and the block behaves as an ordinary vertical accordion.
+         * That is re-checked on resize, not just at load, because the leftover
+         * inline styles of either mode have to be cleared when it changes.
+         */
+        const TABLET_BREAKPOINT = 1024;
+        const HORIZONTAL_CLASS = "eb-accordion-type-horizontal";
+        const HORIZONTAL_OPEN_CLASS = "eb-accordion-horizontal-open";
+        const isHorizontalType = accordionType === "horizontal";
+
+        function horizontalActive() {
+            return (
+                isHorizontalType && accordion.classList.contains(HORIZONTAL_CLASS)
+            );
+        }
+
+        /**
+         * Clear whatever the other mode left on the panels and restate the collapsed
+         * ones: coming out of horizontal they carry nothing, so without this they
+         * would all be open; going into it they still carry slideUp()'s height and
+         * display, which would keep them shut.
+         */
+        function resetPanelStyles() {
+            let horizontal = horizontalActive();
+            contentNodes.forEach(function (node) {
+                if (!node) return;
+                cancelPendingSlide(node);
+                [
+                    "height",
+                    "display",
+                    "overflow",
+                    "padding-top",
+                    "padding-bottom",
+                    "margin-top",
+                    "margin-bottom",
+                    "transition-duration",
+                    "transition-property",
+                ].forEach(function (property) {
+                    node.style.removeProperty(property);
+                });
+                if (node.getAttribute("data-collapsed") === "false") return;
+                if (!horizontal) {
+                    node.style.height = "0px";
+                    node.style.display = "none";
+                }
+            });
+        }
+
+        function syncHorizontalClass() {
+            let on = window.innerWidth > TABLET_BREAKPOINT;
+            if (on === accordion.classList.contains(HORIZONTAL_CLASS)) return;
+            accordion.classList.toggle(HORIZONTAL_CLASS, on);
+            // The open-item marker belongs to horizontal alone: drop it on the way
+            // out, and on the way back in restate it from whichever panel is open,
+            // or the item left open while narrow would come back collapsed.
+            Array.from(accordionWrapper).forEach(function (item) {
+                let panel = item.querySelector(".eb-accordion-content-wrapper");
+                let isOpen =
+                    panel && panel.getAttribute("data-collapsed") === "false";
+                item.classList.toggle(HORIZONTAL_OPEN_CLASS, on && isOpen);
+            });
+            resetPanelStyles();
+        }
+
+        if (isHorizontalType) {
+            // save() always writes the class; take it off when it does not fit.
+            if (window.innerWidth <= TABLET_BREAKPOINT) {
+                accordion.classList.remove(HORIZONTAL_CLASS);
+            }
+            window.addEventListener("resize", syncHorizontalClass);
+        }
+
+        for (let i = 0;i < contentNodes.length;i++) {
+            if (!horizontalActive()) {
+                contentNodes[i].style.height = "0px";
+            }
+        }
+        const testEl = document.createElement("span");
 
         /**
          * "Accordion With Image" type. save() leaves the image container empty -
@@ -202,6 +282,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
             node.style.setProperty("transition", "none", "important");
         });
 
+        let horizontalBoot = horizontalActive();
         for (let i = 0;i < accordionWrapper.length;i++) {
             let clickable = accordionWrapper[i].getAttribute("data-clickable");
             if (clickable == "true") {
@@ -209,7 +290,11 @@ document.addEventListener("DOMContentLoaded", function (event) {
                 if (titleNodes[i]) {
                     titleNodes[i].setAttribute("aria-expanded", "true");
                 }
-                slideDown(contentNodes[i], transitionDuration);
+                if (horizontalBoot) {
+                    accordionWrapper[i].classList.add(HORIZONTAL_OPEN_CLASS);
+                } else {
+                    slideDown(contentNodes[i], transitionDuration);
+                }
                 changeIcon(
                     contentNodes[i].parentElement.querySelector(
                         ".eb-accordion-title-wrapper"
@@ -217,7 +302,9 @@ document.addEventListener("DOMContentLoaded", function (event) {
                 );
             } else {
                 contentNodes[i].setAttribute("data-collapsed", "true");
-                slideUp(contentNodes[i], transitionDuration);
+                if (!horizontalBoot) {
+                    slideUp(contentNodes[i], transitionDuration);
+                }
                 contentNodes[i].parentElement.classList.add(hide);
             }
         }
@@ -370,7 +457,50 @@ document.addEventListener("DOMContentLoaded", function (event) {
             }
         }
 
+        /**
+         * Horizontal click. One panel open at a time, expressed only as classes and
+         * data-collapsed: the width and fade are CSS transitions, so nothing slides,
+         * and nothing scrolls the page either.
+         */
+        function onHorizontalTabClick() {
+            let clickedTab = this;
+            let contentNode = clickedTab.nextElementSibling;
+            let wrapper = clickedTab.parentElement;
+            let wasCollapsed =
+                contentNode.getAttribute("data-collapsed") === "true";
+
+            changeAllExpandIcons(accordion);
+
+            Array.from(accordionWrapper).forEach(function (item) {
+                item.classList.add(hide);
+                item.classList.remove(HORIZONTAL_OPEN_CLASS);
+                let panel = item.querySelector(".eb-accordion-content-wrapper");
+                if (panel) {
+                    panel.setAttribute("data-collapsed", "true");
+                }
+            });
+            titleNodes.forEach(function (titleNode) {
+                if (titleNode) {
+                    titleNode.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            if (wasCollapsed) {
+                contentNode.setAttribute("data-collapsed", "false");
+                clickedTab.setAttribute("aria-expanded", "true");
+                wrapper.classList.remove(hide);
+                wrapper.classList.add(HORIZONTAL_OPEN_CLASS);
+                swapAccordionImage(clickedTab);
+                // changeAllExpandIcons() has just reset every icon to the tab icon,
+                // so one toggle here marks the open item and closing needs none.
+                changeIcon(clickedTab);
+            }
+        }
+
         function onAccordionTabClick() {
+            if (horizontalActive()) {
+                return onHorizontalTabClick.call(this);
+            }
             let clickedTab = this;
             Array.from(accordionWrapper).forEach((item) => {
                 item.classList.add(hide);

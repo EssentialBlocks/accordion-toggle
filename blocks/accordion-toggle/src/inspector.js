@@ -24,6 +24,7 @@ import {
  */
 import {
     ACCORDION_TYPES,
+    TITLE_ORIENTATION,
     ICON_POSITIONS,
     TITLE_ALIGNMENT,
     CONTENT_ALIGN,
@@ -56,7 +57,7 @@ import {
 import {
     rangeIconSize, accGapRange, titlePrefixIconSize, titlePrefixGap, titlePrefixImgWidth,
     titleSuffixIconSize, titleSuffixImgWidth,
-    imageWidth, imageHeight
+    imageWidth, imageHeight, horizontalHeight
 } from "./constants/rangeNames";
 
 import {
@@ -107,6 +108,7 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
         resOption,
         accordionType,
         imageContainerWidth,
+        titleOrientation,
         displayIcon,
         transitionDuration,
         tabIcon,
@@ -257,6 +259,36 @@ const Inspector = ({ attributes, setAttributes, clientId, addAccordion }) => {
                                                 step={1}
                                                 allowReset={true}
                                             />
+                                        )}
+                                        {accordionType === "horizontal" && (
+                                            <>
+                                                <SelectControl
+                                                    label={__(
+                                                        "Title Orientation",
+                                                        "essential-blocks"
+                                                    )}
+                                                    value={titleOrientation}
+                                                    options={TITLE_ORIENTATION}
+                                                    onChange={(titleOrientation) =>
+                                                        setAttributes({
+                                                            titleOrientation,
+                                                        })
+                                                    }
+                                                />
+                                                <ResponsiveRangeController
+                                                    baseLabel={__(
+                                                        "Horizontal Height",
+                                                        "essential-blocks"
+                                                    )}
+                                                    controlName={horizontalHeight}
+                                                    resRequiredProps={
+                                                        resRequiredProps
+                                                    }
+                                                    min={0}
+                                                    max={2000}
+                                                    step={1}
+                                                />
+                                            </>
                                         )}
                                         <BaseControl
                                             label={__(

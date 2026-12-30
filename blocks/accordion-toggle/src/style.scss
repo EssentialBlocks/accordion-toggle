@@ -66,3 +66,146 @@
 	background: #e9eff8;
 	border-radius: 4px;
 }
+
+/*
+ * Static layout for the "Horizontal Accordion" type, added in 1.4.0.
+ *
+ * Scoped under .eb-accordion-type-horizontal plus one of the two orientation
+ * classes, none of which any earlier block carries, so existing accordions are
+ * untouched. The height of the row is generated per block in style.js
+ * (Horizontal Height), and frontend.js drops the type class below the tablet
+ * breakpoint, which turns every rule here off and leaves a normal vertical
+ * accordion.
+ *
+ * Unlike the Essential Blocks accordion this keeps the clicked title bar in
+ * place instead of hiding it and cloning its text into the panel: the bar stays
+ * focusable, so the open item can still be collapsed by mouse or keyboard, and
+ * there is no duplicated title markup.
+ */
+.eb-accordion-container.eb-accordion-type-horizontal {
+	> .eb-accordion-inner {
+		display: flex;
+		flex-direction: row;
+		align-items: stretch;
+		width: 100%;
+		overflow: hidden;
+
+		/* Vertical titles need height to be legible, and a row of them has no
+		   content of its own to get it from. style.js writes the Horizontal
+		   Height control to the same property with one class more, so any value
+		   the user sets wins over this starting point. */
+		height: 340px;
+	}
+
+	/* Editor only. InnerBlocks puts two of its own elements between
+	   .eb-accordion-inner and the items; display:contents hands the flex layout
+	   straight through them. */
+	> .eb-accordion-inner > .block-editor-inner-blocks,
+	> .eb-accordion-inner > .block-editor-block-list__layout,
+	> .eb-accordion-inner > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		display: contents;
+	}
+
+	/* The item's own block wrapper cannot take display:contents - Gutenberg needs
+	   a box there to place the toolbar and the selection outline - so it becomes
+	   the flex item instead and passes its width to .eb-accordion-wrapper. */
+	.wp-block-accordion-toggle-accordion-item {
+		display: flex;
+		flex: 0 0 auto;
+		min-width: 0;
+
+		> .eb-accordion-wrapper {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+
+		&:has(> .eb-accordion-wrapper:not(.eb-accordion-editor-collapsed)) {
+			flex: 1 1 auto;
+		}
+	}
+
+	.eb-accordion-wrapper {
+		display: flex;
+		flex-direction: row;
+		flex: 0 0 auto;
+		min-width: 0;
+		overflow: hidden;
+		transition: flex-grow 0.3s ease-out;
+	}
+
+	.eb-accordion-title-wrapper.eb-accordion-horizontal-enable {
+		display: flex;
+		flex: 0 0 auto;
+		/* The tab padding is set in the Styles tab and defaults to 15px 20px.
+		   Without border-box that padding is added to height:100%, making the bar
+		   taller than the row, and the row's overflow:hidden then cuts the end off
+		   the vertical title. */
+		box-sizing: border-box;
+		height: 100%;
+		align-items: center;
+		justify-content: space-between;
+
+		.eb-accordion-title-content-wrap {
+			writing-mode: vertical-rl;
+			text-orientation: mixed;
+			transform-origin: center;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+
+			.eb-accordion-title {
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
+	}
+
+	/* Collapsed: the panel keeps its place in the row but takes no width. */
+	.eb-accordion-content-wrapper {
+		display: block;
+		width: 0;
+		min-width: 0;
+		max-height: 100%;
+		overflow-y: auto;
+		opacity: 0;
+		transition: opacity 0.3s ease-out;
+	}
+
+	/* Open: frontend.js sets .eb-accordion-horizontal-open, the editor uses the
+	   absence of its own collapsed class. */
+	.eb-accordion-wrapper.eb-accordion-horizontal-open,
+	.eb-accordion-wrapper.for_edit_page:not(.eb-accordion-editor-collapsed) {
+		flex: 1 1 auto;
+
+		> .eb-accordion-content-wrapper {
+			width: 100%;
+			opacity: 1;
+		}
+	}
+
+	/* Title reads bottom-to-top: rotate the text, and the caret with it. */
+	&.eb-accordion-bottom-top {
+		.eb-accordion-title-wrapper.eb-accordion-horizontal-enable {
+			flex-direction: column;
+
+			.eb-accordion-title-content-wrap {
+				transform: rotate(180deg);
+			}
+
+			.eb-accordion-icon-wrapper {
+				transform: rotate(-90deg);
+			}
+		}
+	}
+
+	&.eb-accordion-top-bottom {
+		.eb-accordion-title-wrapper.eb-accordion-horizontal-enable {
+			flex-direction: column-reverse;
+
+			.eb-accordion-icon-wrapper {
+				transform: rotate(90deg);
+			}
+		}
+	}
+}

@@ -51,7 +51,8 @@ import {
     titleSuffixImgWidth, 
     titleSuffixGap,
     imageWidth,
-    imageHeight
+    imageHeight,
+    horizontalHeight
 } from "./constants/rangeNames";
 
 const {
@@ -94,6 +95,12 @@ const attributes = {
 	imageContainerWidth: {
 		type: "number",
 		default: 50,
+	},
+	// "Horizontal Accordion" only: which way the vertical title bars read.
+	// Saved as a class, so the default must match the class save() writes.
+	titleOrientation: {
+		type: "string",
+		default: "bottom-top",
 	},
 	displayIcon: {
 		type: "boolean",
@@ -230,6 +237,9 @@ const attributes = {
 	// intrinsic size until the user sets one.
 	...generateResponsiveRangeAttributes(imageWidth),
 	...generateResponsiveRangeAttributes(imageHeight),
+	// "Horizontal Accordion" type: no default range either - style.scss gives
+	// the row a starting height, and this control overrides it when set.
+	...generateResponsiveRangeAttributes(horizontalHeight),
 
 	// Responsive Range Controller attributes ends
 

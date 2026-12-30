@@ -18,6 +18,13 @@ export const ACCORDION_TYPES = [
     { label: __("Accordion", "essential-blocks"), value: "accordion" },
     { label: __("Toggle", "essential-blocks"), value: "toggle" },
     { label: __("Accordion With Image", "essential-blocks"), value: "image" },
+    { label: __("Horizontal Accordion", "essential-blocks"), value: "horizontal" },
+];
+
+// Which way the vertical title bars of the "horizontal" type read.
+export const TITLE_ORIENTATION = [
+    { label: __("Bottom To Top", "essential-blocks"), value: "bottom-top" },
+    { label: __("Top To Bottom", "essential-blocks"), value: "top-bottom" },
 ];
 
 export const ACCORDION_STYLES = [
