@@ -12,13 +12,26 @@ const Save = ({ attributes }) => {
         tabIcon,
         expandedIcon,
         transitionDuration,
+        titleOrientation,
         designVersion
     } = attributes;
 
-    // Empty for every type but "image", so accordion and toggle blocks keep
-    // byte-identical markup.
+    // Empty for every type but "image" and "horizontal", so accordion and
+    // toggle blocks keep byte-identical markup.
     const accordionTypeClass =
-        accordionType === "image" ? " eb-accordion-type-image" : "";
+        accordionType === "image"
+            ? " eb-accordion-type-image"
+            : accordionType === "horizontal"
+                ? " eb-accordion-type-horizontal"
+                : "";
+
+    // Horizontal only, for the same reason.
+    const orientationClass =
+        accordionType === "horizontal"
+            ? titleOrientation === "top-bottom"
+                ? " eb-accordion-top-bottom"
+                : " eb-accordion-bottom-top"
+            : "";
 
     return (
         <BlockProps.Save
@@ -26,7 +39,7 @@ const Save = ({ attributes }) => {
         >
             <div className={`eb-parent-wrapper eb-parent-${blockId} ${classHook}`}>
                 <div
-                    className={`eb-accordion-container ${blockId}${accordionTypeClass}`}
+                    className={`eb-accordion-container ${blockId}${accordionTypeClass}${orientationClass}`}
                     data-accordion-type={accordionType || "toggle"}
                     data-tab-icon={displayIcon ? tabIcon : ""}
                     data-expanded-icon={displayIcon ? expandedIcon : ""}

@@ -34,7 +34,12 @@ const save = ({ attributes }) => {
     return (
         <div {...blockProps} data-clickable={clickable}>
             <div
-                className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}`}
+                // The horizontal class turns the bar vertical. Written only on
+                // the "horizontal" type, so every other item is unchanged.
+                className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}${inheritedAccordionType === "horizontal"
+                    ? " eb-accordion-horizontal-enable"
+                    : ""
+                    }`}
                 tabIndex={0}
                 // Read by frontend.js to swap the parent's image. Written only
                 // on the "image" type, so every other item's markup is

@@ -13,3 +13,6 @@ export const titleSuffixImgWidth = "titleSuffixImgWidth_";
 // Added for the "Accordion With Image" type (same names as the Essential Blocks accordion).
 export const imageWidth = "imageWidth";
 export const imageHeight = "imageHeight";
+
+// Added for the "Horizontal Accordion" type (same name as the Essential Blocks accordion).
+export const horizontalHeight = "horizontalHeight";

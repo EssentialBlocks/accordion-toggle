@@ -26,6 +26,7 @@ export default function Edit(props) {
         inheritedDisplayIcon,
         inheritedTabIcon,
         inheritedExpandedIcon,
+        inheritedAccordionType,
         titlePrefixType,
         titlePrefixText,
         titlePrefixIcon,
@@ -123,7 +124,10 @@ export default function Edit(props) {
                     data-clickable={clickable}
                 >
                     <div
-                        className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}`}
+                        className={`eb-accordion-title-wrapper eb-accordion-title-wrapper-${parentBlockId}${inheritedAccordionType === "horizontal"
+                            ? " eb-accordion-horizontal-enable"
+                            : ""
+                            }`}
                         onClick={handleSlidingOfAccordion}
                         ref={accordionTitle}
                         data-tab-icon={inheritedTabIcon}

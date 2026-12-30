@@ -39,13 +39,24 @@ const Edit = (props) => {
         tagName,
         faqSchema,
         accordionChildCount,
+        titleOrientation,
     } = attributes;
 
     // Editor preview for the "image" type. The front end swaps this image on
     // click; in the editor we show the open item's, or the first one that has
     // an image.
     const accordionTypeClass =
-        accordionType === "image" ? " eb-accordion-type-image" : "";
+        accordionType === "image"
+            ? " eb-accordion-type-image"
+            : accordionType === "horizontal"
+                ? " eb-accordion-type-horizontal"
+                : "";
+    const orientationClass =
+        accordionType === "horizontal"
+            ? titleOrientation === "top-bottom"
+                ? " eb-accordion-top-bottom"
+                : " eb-accordion-bottom-top"
+            : "";
     const previewImage = useSelect(
         (sel) => {
             if (accordionType !== "image") return null;
@@ -150,7 +161,7 @@ const Edit = (props) => {
                     className={`eb-parent-wrapper eb-parent-${blockId} ${classHook}`}
                 >
                     <div
-                        className={`${blockId} eb-accordion-container${accordionTypeClass}`}
+                        className={`${blockId} eb-accordion-container${accordionTypeClass}${orientationClass}`}
                     >
                         <div className="eb-accordion-inner">
                             <InnerBlocks
